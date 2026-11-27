@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salamatkustaja">
+<meta name="theme-color" content="#111014">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Salamatkustaja</title>
+<style>
+:root{
+  --bg:#111014;--card:#1b1921;--card2:#25222d;--line:#34303e;
+  --text:#f4f2f8;--muted:#9a94a9;--accent:#ff3b5c;--accent-dim:#5a1a27;
+  --gold:#f5c84c;--ok:#3ddc97;--okdim:#143a2b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
+#app{max-width:520px;margin:0 auto;padding:12px 16px 48px}
+.logo{font-size:min(8.6vw,42px);font-weight:900;letter-spacing:.02em;margin:24px 0 2px;text-transform:uppercase;line-height:1}
+.logo span{color:var(--accent)}
+h2{font-size:24px;margin:16px 0 8px;line-height:1.15}
+h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+label:first-child{margin-top:0}
+input{width:100%;font:inherit;font-size:18px;color:var(--text);background:var(--card2);
+  border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none}
+input:focus{border-color:var(--accent)}
+input[disabled]{opacity:.6}
+input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center;font-size:22px}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.btn{display:block;width:100%;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;
+  font-size:18px;font-weight:800;margin-top:10px;padding:0 16px;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.huge{min-height:76px;font-size:26px;letter-spacing:.04em}
+.btn.on{outline:3px solid #fff;outline-offset:2px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.row{display:flex;gap:10px;align-items:stretch}
+.row>*{flex:1;min-width:0}
+.row .btn{margin-top:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 6px;gap:8px}
+.top .roomcode{font-weight:900;letter-spacing:.2em;font-size:15px;color:var(--muted)}
+.link{color:var(--muted);font-size:15px;padding:8px 0 8px 10px;text-decoration:underline}
+.bigcode{font-size:58px;font-weight:900;letter-spacing:.18em;text-align:center;color:var(--accent);line-height:1;margin:6px 0 4px}
+.banner{background:#3a2e10;border:1px solid #6b5418;color:#ffe3a1;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.banner.bad{background:var(--accent-dim);border-color:#8d2a3d;color:#ffd0d8}
+.av{image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none}
+/* pelaajalista */
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
+.plist li:last-child{border-bottom:0}
+.plist .av{width:44px;height:44px}
+.plist .tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.plist .tag.host{background:#3a2e10;color:var(--gold)}
+.plist .off{opacity:.45}
+.plist .score{margin-left:auto;font-weight:900;font-size:20px;color:var(--gold)}
+.plist .kick{margin-left:auto;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.plist .score + .kick{margin-left:8px}
+.pname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.pmenu{margin:0 0 6px}
+details.pmenu summary{font-size:14px;padding:4px 0}
+/* asetukset */
+.set{margin:14px 0 0}
+.set>span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;border-radius:9px;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button[disabled]{cursor:default}
+.seg button[disabled]:not(.on){opacity:.5}
+/* hahmoeditori */
+.avbig{display:flex;justify-content:center;margin:4px 0 2px}
+.avbig .av{width:150px;height:150px}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.prow{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;min-height:52px}
+.prow button{width:38px;align-self:stretch;font-size:24px;font-weight:800;color:var(--muted)}
+.prow button:active{color:#fff}
+.plabel{flex:1;text-align:center;min-width:0;line-height:1.15}
+.plabel small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.plabel b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* salainen kortti */
+.secret{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:190px;border-radius:22px;padding:18px;margin:12px 0;text-align:center;
+  background:var(--card);border:2px dashed var(--line)}
+.secret b{font-size:22px}
+.secret .big{font-size:38px;font-weight:900;line-height:1.1;word-break:break-word}
+.secret small{color:var(--muted);font-size:13px}
+.secret .cat{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.secret.word{border:2px solid var(--ok);background:linear-gradient(160deg,#16231d,#1b1921)}
+.secret.imp{border:2px solid var(--accent);background:linear-gradient(160deg,#2c1219,#1b1921)}
+.secret.imp .big{color:var(--accent);font-size:30px}
+.secret.imp .cat{color:#ffb3c0}
+.secret.mini{min-height:0;padding:10px 12px;flex-direction:row;flex-wrap:wrap;gap:10px;margin:8px 0}
+.secret.mini .big{font-size:20px}
+.eye{font-size:38px;line-height:1}
+/* vuoro */
+.turn{display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;text-align:center}
+.turn.mine{border:2px solid var(--ok);background:linear-gradient(170deg,#16231d,#1b1921)}
+.turn canvas{width:150px;height:150px;image-rendering:pixelated}
+.turnlabel{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin-top:6px}
+.turn.mine .turnlabel{color:var(--ok);font-size:22px;letter-spacing:.06em}
+.turnname{font-size:30px;font-weight:900;line-height:1.1}
+.turn .btn{margin-top:14px}
+.order{list-style:none;margin:0;padding:0}
+.order li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}
+.order li:last-child{border-bottom:0}
+.order .av{width:34px;height:34px}
+.order li.done{opacity:.45}
+.order li.done::after{content:'✓';margin-left:auto;color:var(--ok);font-weight:900}
+.order li.now{color:var(--gold)}
+.order li.now::after{content:'puhuu';margin-left:auto;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+/* äänestys */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;background:var(--card2);border:2px solid var(--line);font-size:17px;font-weight:800;padding:10px 6px;word-break:break-word}
+.pbtn .av{width:72px;height:72px}
+.pbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:14px;font-weight:600;color:var(--muted)}
+.chip.done{background:var(--okdim);border-color:#1f6b4b;color:var(--ok)}
+/* syytetty ja vastaus */
+.accused{display:flex;flex-direction:column;align-items:center;text-align:center;margin:10px 0}
+.accused .av{width:130px;height:130px}
+.answer{font-size:34px;font-weight:900;text-align:center;word-break:break-word;margin:6px 0}
+/* tulokset */
+.scene{width:100%;aspect-ratio:240/135;image-rendering:pixelated;border-radius:14px;display:block;margin:8px 0 4px;background:#1d1533}
+.verdict{font-size:28px;font-weight:900;line-height:1.12;margin:14px 0 6px}
+.verdict.good{color:var(--ok)}
+.verdict.bad{color:var(--accent)}
+.reveal{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:17px;margin:0}
+.reveal dt{color:var(--muted)}
+.reveal dd{margin:0;font-weight:800}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{padding:6px 0;font-size:16px;border-bottom:1px solid var(--line)}
+.vlist li:last-child{border-bottom:0}
+.vlist .arrow{color:var(--muted);margin:0 6px}
+.vlist .hit{color:var(--ok);font-weight:800}
+.pts{color:var(--gold);font-weight:900}
+.winner{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:8px 0 0}
+.winner .av{width:120px;height:120px}
+.winname{font-size:34px;font-weight:900;color:var(--gold);text-align:center;line-height:1.1;margin-top:6px}
+details{margin:12px 0}
+summary{cursor:pointer;color:var(--muted);font-weight:700;padding:6px 0}
+.rules{font-size:15px;color:#d5d0de;padding-left:20px}
+.rules li{margin:5px 0}
+.words{list-style:none;margin:8px 0 0;padding:0}
+.words li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+.words li span{flex:1}
+.words li em{color:var(--muted);font-style:normal;font-size:13px}
+.words li button{color:var(--muted);font-size:20px;padding:0 6px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(160%);
+  background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:12px;max-width:90vw;
+  transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;z-index:10;box-shadow:0 8px 30px #0008;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.spinner{margin:60px auto;width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="spinner"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { FIREBASE_CONFIG } from './config.js';
+import { PARTS, randomAvatar, normAvatar, avatarURL, drawHead } from './avatar.js';
+import { playBusScene } from './scene.js';
+
+/* =========================================================
+   PERUSPAKKA – muokkaa vapaasti. Muoto: kategoria: [sanat]
+   ========================================================= */
+const BASE_DECK = {
+  'Paikka': ['Sauna','Lentokenttä','Huoltoasema','Kirjasto','Sairaala','Uimahalli','Kesämökki','Satama','Kauppakeskus','Kirkko','Hotelli','Eläintarha','Rautatieasema','Kuntosali','Huvipuisto'],
+  'Ruoka ja juoma': ['Pizza','Karjalanpiirakka','Sushi','Salmiakki','Kahvi','Grillimakkara','Hernekeitto','Mämmi','Kebab','Jäätelö','Lohikeitto','Korvapuusti','Ruisleipä','Energiajuoma','Hampurilainen'],
+  'Eläin': ['Hirvi','Karhu','Pingviini','Kirahvi','Hai','Mehiläinen','Kameli','Kissa','Joutsen','Krokotiili','Orava','Delfiini','Lammas','Mustekala','Kotka'],
+  'Ammatti': ['Poliisi','Hammaslääkäri','Kokki','Lentäjä','Opettaja','Palomies','Kampaaja','Pappi','Rakennusmies','Taksikuski','Postinkantaja','Kirurgi','Sähkömies','Tarjoilija','Merimies'],
+  'Esine': ['Sateenvarjo','Hammasharja','Kaukosäädin','Silitysrauta','Avainnippu','Kypärä','Kynttilä','Peili','Tikkaat','Pölynimuri','Lompakko','Paistinpannu','Herätyskello','Teltta','Kaulahuivi'],
+  'Keikka ja kiertue': ['Soundcheck','Backstage','Keikkabussi','Miksauspöytä','Setlista','Encore','Roudari','Merchkoju','Viritin','Rumpusetti','Mikrofoni','Lavamonitori','Valoshow','Hotelliaamiainen','Huoltoasemaeväät'],
+  'Urheilu': ['Jääkiekko','Pesäpallo','Golf','Hiihto','Nyrkkeily','Keilaus','Tennis','Surffaus','Maraton','Curling','Purjehdus','Laskuvarjohyppy','Sulkapallo','Mäkihyppy','Jalkapallo'],
+  'Tekeminen': ['Karaoke','Sienestys','Pilkkiminen','Neulominen','Jooga','Sukeltaminen','Shakki','Leipominen','Puutarhanhoito','Lintubongaus','Valokuvaus','Kiipeily','Tanssiminen','Marjastus','Telttaretki'],
+};
+const BASE_WORDS = Object.entries(BASE_DECK).flatMap(([c, ws]) => ws.map(w => ({ w, c })));
+const CATEGORIES = Object.keys(BASE_DECK);
+
+const MAX_PLAYERS = 10;
+const DEFAULT_SETTINGS = {
+  impostors: 1, showCategory: true, publicVotes: true, rounds: 7,
+  clueRounds: 1, wordSource: 'mix', deck: 'oma',
+};
+
+/* ================= Apufunktiot ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = v => v == null ? null : JSON.parse(JSON.stringify(v));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const keyOf = s => String(s).toLowerCase().trim().replace(/[.#$\[\]\/]/g, '_').slice(0, 60) || '_';
+const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 16);
+
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ================= Tietokanta ================= */
+// Testitila: yhteinen tila selaimen välilehtien kesken (localStorage + BroadcastChannel)
+class LocalBackend {
+  constructor() {
+    this.key = 'smk-demo-db';
+    this.subs = new Set();
+    this.presenceList = [];
+    this.ch = 'BroadcastChannel' in window ? new BroadcastChannel('smk-demo') : null;
+    if (this.ch) this.ch.onmessage = () => this._emit();
+    addEventListener('storage', e => { if (e.key === this.key) this._emit(); });
+    addEventListener('pagehide', () => { for (const p of this.presenceList) this._write(p, false); });
+  }
+  _load() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } }
+  _save(db) { localStorage.setItem(this.key, JSON.stringify(db)); this.ch?.postMessage(1); this._emit(); }
+  _getAt(db, path) {
+    let n = db;
+    for (const k of path.split('/').filter(Boolean)) { if (n == null || typeof n !== 'object') return null; n = n[k]; }
+    return n === undefined ? null : clone(n);
+  }
+  _setAt(db, path, val) {
+    const ks = path.split('/').filter(Boolean); let n = db;
+    for (let i = 0; i < ks.length - 1; i++) { if (n[ks[i]] == null || typeof n[ks[i]] !== 'object') n[ks[i]] = {}; n = n[ks[i]]; }
+    if (val == null) delete n[ks.at(-1)]; else n[ks.at(-1)] = clone(val);
+  }
+  _write(path, val) { const db = this._load(); this._setAt(db, path, val); this._save(db); }
+  async get(p) { return this._getAt(this._load(), p); }
+  async set(p, v) { this._write(p, v); }
+  async update(p, obj) { const db = this._load(); for (const [k, v] of Object.entries(obj)) this._setAt(db, p + '/' + k, v); this._save(db); }
+  async remove(p) { this._write(p, null); }
+  async push(p, v) { const id = rid(); await this.set(p + '/' + id, v); return id; }
+  on(path, cb) { const s = { path, cb, last: undefined }; this.subs.add(s); queueMicrotask(() => this._fire(s)); return () => this.subs.delete(s); }
+  _fire(s) { if (!this.subs.has(s)) return; const v = this._getAt(this._load(), s.path); const j = JSON.stringify(v); if (j !== s.last) { s.last = j; s.cb(v); } }
+  _emit() { queueMicrotask(() => { for (const s of [...this.subs]) this._fire(s); }); }
+  presence(p) { this.presenceList.push(p); this._write(p, true); }
+  stopPresence(p) { this.presenceList = this.presenceList.filter(x => x !== p); }
+}
+
+// Oikea moninpeli: Firebase Realtime Database
+class FirebaseBackend {
+  async init(cfg) {
+    const v = '10.12.2';
+    const appM = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+    this.m = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-database.js`);
+    this.db = this.m.getDatabase(appM.initializeApp(cfg));
+    this.presenceList = []; this.connected = false;
+    this.m.onValue(this.r('.info/connected'), snap => {
+      this.connected = !!snap.val();
+      setConnBanner(this.connected);
+      if (this.connected) for (const p of this.presenceList) this._arm(p);
+    });
+  }
+  r(p) { return this.m.ref(this.db, p); }
+  async get(p) { return (await this.m.get(this.r(p))).val(); }
+  set(p, v) { return this.m.set(this.r(p), v); }
+  update(p, o) { return this.m.update(this.r(p), o); }
+  remove(p) { return this.m.remove(this.r(p)); }
+  async push(p, v) { const r = this.m.push(this.r(p)); await this.m.set(r, v); return r.key; }
+  on(p, cb) { return this.m.onValue(this.r(p), s => cb(s.val())); }
+  _arm(p) { this.m.onDisconnect(this.r(p)).set(false); this.m.set(this.r(p), true); }
+  presence(p) { this.presenceList.push(p); if (this.connected) this._arm(p); }
+  stopPresence(p) { this.presenceList = this.presenceList.filter(x => x !== p); this.m.onDisconnect(this.r(p)).cancel(); }
+}
+
+const DEMO = !FIREBASE_CONFIG;
+const idStore = DEMO ? sessionStorage : localStorage;   // testitilassa jokainen välilehti on eri pelaaja
+let me = idStore.getItem('smk-id');
+if (!me) { me = rid(); idStore.setItem('smk-id', me); }
+
+let db;
+let connOk = true;
+function setConnBanner(ok) { connOk = ok; const b = $('#connbanner'); if (b) b.hidden = ok; }
+
+/* ================= Oma hahmo ================= */
+function loadAv() {
+  try { const a = JSON.parse(idStore.getItem('smk-av')); if (a) return normAvatar(a); } catch {}
+  const a = randomAvatar(); saveAv(a); return a;
+}
+function saveAv(a) { idStore.setItem('smk-av', JSON.stringify(a)); }
+let myAv = loadAv();
+
+/* ================= Tila ================= */
+const S = {
+  code: null, room: null, deck: {}, deckKey: null,
+  unsubRoom: null, unsubDeck: null,
+  cardOpen: false, tallyKey: null, judgeKey: null, badKey: null,
+  viewKey: null, wakeLock: null, panelFor: null,
+  talkAv: null, scene: null, animDone: null,
+};
+const rp = (sub = '') => `rooms/${S.code}${sub ? '/' + sub : ''}`;
+const isHost = () => S.room && S.room.host === me;
+const players = room => Object.entries(room?.players || {})
+  .filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p }))
+  .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+const pname = (room, id) => room?.players?.[id]?.name || '(poistunut)';
+const pav = (room, id) => room?.players?.[id]?.av;
+const alive = (room, id) => !!room?.players?.[id]?.name;
+const hostOffline = room => { const h = room?.players?.[room.host]; return !h || !h.name || h.online === false; };
+const settingsOf = room => ({ ...DEFAULT_SETTINGS, ...(room?.settings || {}) });
+const settings = () => settingsOf(S.room);
+const myName = () => localStorage.getItem('smk-name') || '';
+const avImg = (av, mood) => `<img class="av" src="${avatarURL(av, mood)}" alt="">`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function inRound(room) { return (room.roundData?.order || []).includes(me); }
+function activeOrder(room) { return (room.roundData?.order || []).filter(id => alive(room, id)); }
+function speakerIdx(room) {
+  const rd = room.roundData, order = rd?.order || [];
+  for (let i = rd?.turn || 0; i < order.length; i++) if (alive(room, order[i])) return i;
+  return -1;
+}
+function nextSpeakerIdx(room, from) {
+  const order = room.roundData?.order || [];
+  for (let i = from + 1; i < order.length; i++) if (alive(room, order[i])) return i;
+  return -1;
+}
+
+/* ================= Yhteiset palat ================= */
+const rulesHtml = `
+<details><summary>Säännöt</summary><ol class="rules">
+  <li>Kaikki matkustajat saavat puhelimeensa saman salaisen sanan. Salamatkustaja ei tiedä sanaa.</li>
+  <li>Puhuja sanoo ääneen <b>yhden vihjeen</b> sanasta ja painaa Valmis. Liian selvä vihje paljastaa sanan salamatkustajalle, liian epämääräinen tekee sinusta epäillyn.</li>
+  <li>Lopuksi kaikki äänestävät, kuka on salamatkustaja. Tasapelissä äänestetään uudelleen tasoissa olevien kesken.</li>
+  <li>Eniten ääniä saanut kirjoittaa salaisen sanan. Muut äänestävät, hyväksytäänkö vastaus. Vasta sitten paljastuu, oliko hän salamatkustaja.</li>
+  <li>Pisteet: <b>+1</b> jokaiselle, joka äänesti salamatkustajaa. <b>+2</b> salamatkustajalle, joka selviää. Kiinni jäänyt salamatkustaja saa <b>+2</b>, jos hänen vastauksensa hyväksytään.</li>
+</ol></details>`;
+
+function header() {
+  return `<div class="top"><span class="roomcode">PELI ${esc(S.code)}</span>
+    <button class="link" data-act="leave">Poistu</button></div>
+    <div class="banner bad" id="connbanner" ${connOk ? 'hidden' : ''}>Ei yhteyttä – yritetään uudelleen…</div>
+    <div id="hostbar"></div>`;
+}
+function pmenuHtml() {
+  return `<details class="pmenu"><summary>Pelaajat</summary><div class="card" id="pmenu"></div></details>`;
+}
+function hostbarHtml(room) {
+  if (!room || isHost() || !hostOffline(room)) return '';
+  return `<div class="banner">Pelinvetäjä ${esc(pname(room, room.host))} ei ole linjoilla.
+    <button class="btn sec" data-act="takeHost">Ota pelinvetäjän rooli</button></div>`;
+}
+
+function playersHtml(room, { scores = false, kick = false } = {}) {
+  const ps = players(room);
+  if (scores) ps.sort((a, b) => (b.score || 0) - (a.score || 0));
+  return `<ul class="plist">${ps.map(p => `
+    <li class="${p.online === false ? 'off' : ''}">
+      ${avImg(p.av)}
+      <span class="pname">${esc(p.name)}</span>
+      ${p.id === room.host ? '<span class="tag host">vetäjä</span>' : ''}
+      ${p.id === me ? '<span class="tag">sinä</span>' : ''}
+      ${scores ? `<span class="score">${p.score || 0}</span>` : ''}
+      ${kick && isHost() && p.id !== me ? `<button class="kick" data-act="kick" data-id="${p.id}">Poista</button>` : ''}
+    </li>`).join('')}</ul>`;
+}
+
+function seg(key, opts) {
+  return `<div class="seg">${opts.map(([v, l]) =>
+    `<button data-act="set" data-key="${key}" data-val='${JSON.stringify(v)}'>${l}</button>`).join('')}</div>`;
+}
+
+function editorHtml() {
+  return `<div class="avbig"><img class="av" id="avprev" alt=""></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec" data-act="avRandom" data-g="f">Arvo nainen</button>
+      <button class="btn sec" data-act="avRandom" data-g="m">Arvo mies</button></div>
+    <details><summary>Muokkaa osia</summary>
+      <div class="parts">${PARTS.map(([k, label]) => `
+        <div class="prow"><button data-act="avStep" data-k="${k}" data-d="-1" aria-label="Edellinen">‹</button>
+          <div class="plabel"><small>${label}</small><b data-plabel="${k}"></b></div>
+          <button data-act="avStep" data-k="${k}" data-d="1" aria-label="Seuraava">›</button></div>`).join('')}
+      </div></details>`;
+}
+function updateEditor() {
+  const im = $('#avprev'); if (!im) return;
+  im.src = avatarURL(myAv);
+  for (const [k, , opts] of PARTS) { const el = $(`[data-plabel="${k}"]`); if (el) el.textContent = opts[myAv[k]]; }
+}
+let avSyncT;
+function avChanged() {
+  saveAv(myAv); updateEditor();
+  if (S.code) { clearTimeout(avSyncT); avSyncT = setTimeout(() => db.update(rp(`players/${me}`), { av: myAv }), 250); }
+}
+
+function cardHtml(room, mini = false) {
+  const rd = room.roundData; const st = settings();
+  const nImp = Object.keys(rd.impostors || {}).length;
+  if (!S.cardOpen) return mini
+    ? `<button class="secret mini" data-act="card"><span>Näytä sanasi</span></button>`
+    : `<button class="secret" data-act="card"><span class="eye">👁</span><b>Näytä roolisi</b><small>Napauta – varmista, ettei kukaan kurki</small></button>`;
+  if (rd.impostors?.[me]) return `<button class="secret imp${mini ? ' mini' : ''}" data-act="card">
+      ${mini ? '' : '<small>Roolisi</small>'}<b class="big">SALAMATKUSTAJA</b>
+      ${st.showCategory ? `<span class="cat">Kategoria: ${esc(rd.category)}</span>` : (mini ? '' : '<span class="cat">Et tiedä edes kategoriaa</span>')}
+      ${!mini && nImp > 1 ? `<small>Salamatkustajia on ${nImp}. Et tiedä, ketkä muut.</small>` : ''}
+      ${mini ? '' : '<small>Et tiedä sanaa. Kuuntele muita ja bluffaa. Napauta piilottaaksesi.</small>'}</button>`;
+  return `<button class="secret word${mini ? ' mini' : ''}" data-act="card">
+      ${mini ? '' : '<small>Olet matkustaja · salainen sana</small>'}
+      <span class="cat">${esc(rd.category)}</span><b class="big">${esc(rd.word)}</b>
+      ${mini ? '' : '<small>Napauta piilottaaksesi</small>'}</button>`;
+}
+
+function startBlocker(room) {
+  const st = settingsOf(room);
+  const n = players(room).filter(p => p.online !== false).length;
+  if (n < 3) return 'Tarvitaan vähintään 3 pelaajaa.';
+  if (st.impostors * 2 >= n) return `${st.impostors} salamatkustajaa on liikaa ${n} pelaajalle.`;
+  if (st.wordSource === 'custom' && !Object.values(S.deck.words || {}).some(w => w && w.w)) return 'Porukan pakassa ei ole vielä sanoja.';
+  return '';
+}
+
+/* ================= Näkymät ================= */
+const VIEWS = {
+  /* ---------- Aloitus ---------- */
+  home: {
+    build: () => `
+      <h1 class="logo">Sala<span>matkustaja</span></h1>
+      <p class="muted">Kuka teistä matkustaa ilman lippua?</p>
+      ${DEMO ? `<div class="banner"><b>Testitila.</b> Firebasea ei ole vielä kytketty, joten peli toimii vain tällä laitteella: avaa sama sivu usealle välilehdelle ja kokeile.</div>` : ''}
+      <div class="card">
+        <label>Hahmosi</label>
+        ${editorHtml()}
+        <label for="nick">Nimimerkkisi</label>
+        <input id="nick" maxlength="16" autocomplete="off" placeholder="Esim. Rumpali" value="${esc(myName())}">
+        <button class="btn" data-act="create">Luo uusi peli</button>
+      </div>
+      <div class="card">
+        <label for="joincode">Liity peliin koodilla</label>
+        <div class="row">
+          <input id="joincode" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"
+            value="${esc(localStorage.getItem('smk-lastcode') || '')}" data-enter="join">
+          <button class="btn sec" data-act="join" style="flex:.7">Liity</button>
+        </div>
+      </div>
+      ${rulesHtml}`,
+    after: updateEditor,
+    update() {},
+  },
+
+  /* ---------- Aula ---------- */
+  lobby: {
+    build: () => `
+      ${header()}
+      <div class="card center">
+        <h3>Liittymiskoodi</h3>
+        <div class="bigcode">${esc(S.code)}</div>
+        <p class="muted small">Muut avaavat pelin ja liittyvät tällä koodilla.</p>
+      </div>
+      <div class="card"><h3>Pelaajat <span id="pcount"></span></h3><div id="plist"></div></div>
+      <details class="card" style="margin:12px 0"><summary style="padding:0">Muokkaa hahmoasi</summary>${editorHtml()}</details>
+      <div class="card">
+        <h3>Asetukset</h3>
+        <p class="muted small" id="setnote"></p>
+        <div class="set"><span>Salamatkustajia</span>${seg('impostors', [[1, '1'], [2, '2'], [3, '3']])}</div>
+        <div class="set"><span>Salamatkustaja näkee kategorian</span>${seg('showCategory', [[true, 'Kyllä'], [false, 'Ei']])}</div>
+        <div class="set"><span>Vihjekierroksia</span>${seg('clueRounds', [[1, '1'], [2, '2']])}</div>
+        <div class="set"><span>Äänet</span>${seg('publicVotes', [[true, 'Julkiset'], [false, 'Salaiset']])}</div>
+        <div class="set"><span>Pelikierroksia</span>${seg('rounds', [[3, '3'], [5, '5'], [7, '7'], [10, '10']])}</div>
+        <div class="set"><span>Sanat</span>${seg('wordSource', [['mix', 'Sekoitus'], ['custom', 'Vain omat'], ['base', 'Peruspakka']])}</div>
+        <label for="deckname">Porukan pakan nimi</label>
+        <input id="deckname" maxlength="30" autocomplete="off" data-change="deckname">
+      </div>
+      <div class="card">
+        <h3>Porukan oma pakka</h3>
+        <p class="small" id="deckinfo"></p>
+        <p class="muted small">Lisää sanoja omista jutuistanne: keikkapaikkoja, sattumuksia, lausahduksia. Pakka säilyy peleistä toiseen. Muut eivät näe lisäämiäsi sanoja.</p>
+        <label for="w-word">Sana</label>
+        <input id="w-word" maxlength="40" autocomplete="off" placeholder="Esim. Oulun kebab" data-enter="addWord">
+        <label for="w-cat">Kategoria</label>
+        <input id="w-cat" maxlength="30" autocomplete="off" list="catlist" placeholder="Esim. Kiertuemuistot" data-enter="addWord">
+        <datalist id="catlist">${['Kiertuemuistot', ...CATEGORIES].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+        <button class="btn sec" data-act="addWord">Lisää pakkaan</button>
+        <details id="mywords"><summary></summary><ul class="words" id="mywordlist"></ul></details>
+      </div>
+      <div id="startarea"></div>
+      ${rulesHtml}`,
+    after: updateEditor,
+    update(room) {
+      const ps = players(room);
+      $('#pcount').textContent = `(${ps.length}/${MAX_PLAYERS})`;
+      $('#plist').innerHTML = playersHtml(room, { kick: true });
+      const st = settings(); const host = isHost();
+      $$('.seg button').forEach(b => {
+        b.classList.toggle('on', JSON.stringify(st[b.dataset.key]) === b.dataset.val);
+        b.disabled = !host;
+      });
+      $('#setnote').textContent = host ? '' : `Vain pelinvetäjä (${pname(room, room.host)}) voi muuttaa asetuksia.`;
+      const dn = $('#deckname'); dn.disabled = !host;
+      if (document.activeElement !== dn) dn.value = st.deck;
+      const words = Object.entries(S.deck.words || {}).filter(([, w]) => w && w.w);
+      const mine = words.filter(([, w]) => w.by === me);
+      const banned = Object.keys(S.deck.banned || {}).length;
+      $('#deckinfo').innerHTML = `Pakassa <b>${esc(st.deck)}</b> on <b>${plural(words.length, 'oma sana', 'omaa sanaa')}</b>.${banned ? ` Peruspakasta on poistettu ${banned}.` : ''}`;
+      $('#mywords summary').textContent = `Omat lisäämäsi sanat (${mine.length})`;
+      $('#mywordlist').innerHTML = mine.length ? mine.map(([id, w]) =>
+        `<li><span>${esc(w.w)} <em>${esc(w.c || '')}</em></span><button data-act="delWord" data-id="${id}" aria-label="Poista">×</button></li>`).join('')
+        : '<li class="muted small">Et ole vielä lisännyt sanoja.</li>';
+      const sa = $('#startarea');
+      if (host) {
+        const why = startBlocker(room);
+        sa.innerHTML = `<button class="btn" data-act="start" ${why ? 'disabled' : ''}>Aloita peli</button>
+          ${why ? `<p class="muted small center">${esc(why)}</p>` : ''}`;
+      } else {
+        sa.innerHTML = `<p class="muted center">Odotetaan, että ${esc(pname(room, room.host))} aloittaa pelin…</p>`;
+      }
+    },
+  },
+
+  /* ---------- Vihjeet vuorotellen ---------- */
+  clues: {
+    build: room => `
+      ${header()}
+      ${pmenuHtml()}
+      <h2 id="cluehdr"></h2>
+      <div id="cardarea"></div>
+      <div id="speaker"></div>
+      <div class="card"><h3>Puhujajärjestys</h3><ul class="order" id="order"></ul></div>
+      <div id="actarea"></div>`,
+    update(room) {
+      const rd = room.roundData; const st = settings();
+      $('#cluehdr').textContent = `Kierros ${room.round}/${st.rounds}` + (st.clueRounds > 1 ? ` · vihjekierros ${rd.clue}/${st.clueRounds}` : '');
+      $('#cardarea').innerHTML = inRound(room) ? cardHtml(room) :
+        `<div class="banner">Liityit kesken kierroksen – pääset mukaan seuraavalla kierroksella.</div>`;
+      const si = speakerIdx(room); const sid = si >= 0 ? rd.order[si] : null;
+      const ni = si >= 0 ? nextSpeakerIdx(room, si) : -1;
+      const panelKey = `${sid}:${rd.clue}:${ni}`;
+      if (S.panelFor !== panelKey) {
+        S.panelFor = panelKey;
+        S.talkAv = sid ? pav(room, sid) : null;
+        const nextTxt = ni >= 0 ? `Seuraavana: ${esc(pname(room, rd.order[ni]))}`
+          : (rd.clue < st.clueRounds ? 'Seuraavaksi alkaa uusi vihjekierros' : 'Sitten äänestetään');
+        $('#speaker').innerHTML = !sid ? '' : sid === me
+          ? `<div class="turn mine"><canvas id="talkhead" width="50" height="50"></canvas>
+              <div class="turnlabel">Sinun vuorosi</div>
+              <p>Sano yksi vihje ääneen ja paina Valmis.</p>
+              <button class="btn ok huge" data-act="done">VALMIS</button>
+              <p class="muted small">${nextTxt}</p></div>`
+          : `<div class="turn"><canvas id="talkhead" width="50" height="50"></canvas>
+              <div class="turnlabel">Nyt puhuu</div><div class="turnname">${esc(pname(room, sid))}</div>
+              <p class="muted small">${nextTxt}</p></div>`;
+        drawTalk(true);
+      }
+      $('#order').innerHTML = (rd.order || []).filter(id => alive(room, id)).map(id => {
+        const idx = rd.order.indexOf(id);
+        const cls = idx < si || si < 0 ? 'done' : idx === si ? 'now' : '';
+        return `<li class="${cls}">${avImg(pav(room, id))}<span class="pname">${esc(pname(room, id))}</span></li>`;
+      }).join('');
+      let act = '';
+      if (isHost()) {
+        if (sid && sid !== me) act += `<button class="btn sec" data-act="skipSpeaker">Ohita ${esc(pname(room, sid))}</button>`;
+        if (rd.clue >= 2) act += `<button class="btn sec" data-act="toVote">Siirry äänestykseen nyt</button>`;
+        if (!sid) act += `<button class="btn" data-act="toVote">Siirry äänestykseen</button>`;
+      }
+      $('#actarea').innerHTML = act;
+    },
+  },
+
+  /* ---------- Äänestys ---------- */
+  vote: {
+    build: room => `
+      ${header()}
+      ${pmenuHtml()}
+      <h2>${room.roundData?.voteRound === 2 ? 'Uusintaäänestys!' : 'Kuka on salamatkustaja?'}</h2>
+      ${room.roundData?.voteRound === 2 ? '<div class="banner">Äänet menivät tasan. Äänestä uudelleen tasoissa olevien välillä. Jos tämäkin menee tasan, salamatkustaja selviää.</div>' : ''}
+      <div id="cardarea"></div>
+      <div id="votearea"></div>
+      <div class="card"><h3 id="vcount"></h3><div class="chips" id="voted"></div></div>
+      <div id="actarea"></div>`,
+    update(room) {
+      const rd = room.roundData; const order = activeOrder(room);
+      const cands = rd.voteRound === 2 && rd.candidates ? rd.candidates.filter(id => alive(room, id)) : order;
+      const myVote = room.votes?.[me];
+      const playing = inRound(room);
+      $('#cardarea').innerHTML = playing ? cardHtml(room, true) : '';
+      $('#votearea').innerHTML = playing
+        ? `<p class="muted small">Napauta epäiltyä. Voit vaihtaa ääntäsi, kunnes kaikki ovat äänestäneet.</p>
+           <div class="vgrid">${cands.filter(id => id !== me).map(id =>
+            `<button class="pbtn ${myVote === id ? 'on' : ''}" data-act="vote" data-id="${id}">${avImg(pav(room, id))}${esc(pname(room, id))}</button>`).join('')}</div>`
+        : `<div class="banner">Liityit kesken kierroksen – seuraat tämän kierroksen sivusta.</div>`;
+      const done = order.filter(id => room.votes?.[id]);
+      $('#vcount').textContent = `Äänestäneet ${done.length} / ${order.length}`;
+      $('#voted').innerHTML = order.map(id => `<span class="chip ${room.votes?.[id] ? 'done' : ''}">${esc(pname(room, id))}</span>`).join('');
+      $('#actarea').innerHTML = isHost() && done.length < order.length
+        ? `<button class="btn sec" data-act="tally" ${done.length ? '' : 'disabled'}>Laske äänet nyt</button>
+           <p class="muted small center">Käytä, jos joku ei pääse äänestämään.</p>` : '';
+      const key = `${room.round}:${rd.voteRound}`;
+      if (isHost() && order.length && done.length === order.length && S.tallyKey !== key) { S.tallyKey = key; finalizeVote(); }
+    },
+  },
+
+  /* ---------- Syytetyn vastaus ja hyväksyntä ---------- */
+  answer: {
+    build: room => {
+      const acc = room.result?.accused;
+      return `${header()}
+      ${pmenuHtml()}
+      <div class="accused">${avImg(pav(room, acc), { face: 'o' })}
+        <h2>${acc === me ? 'Sinä sait eniten ääniä!' : `${esc(pname(room, acc))} sai eniten ääniä!`}</h2>
+        <p class="muted">${acc === me ? 'Kirjoita salainen sana. Muut päättävät, hyväksytäänkö vastauksesi.'
+          : 'Hänen pitää nyt kirjoittaa salainen sana. Vasta sen jälkeen paljastuu, oliko hän salamatkustaja.'}</p></div>
+      ${acc === me ? `
+        <div class="card" id="mycard">
+          <label for="ansin">Salainen sana</label>
+          <input id="ansin" maxlength="40" autocomplete="off" data-enter="sendAnswer">
+          <button class="btn" data-act="sendAnswer">Lähetä vastaus</button>
+        </div>` : ''}
+      <div id="ansarea"></div>`;
+    },
+    update(room) {
+      const r = room.result || {}; const acc = r.accused; const a = r.answer;
+      const area = $('#ansarea');
+      if (a == null) {
+        const off = room.players?.[acc]?.online === false || !alive(room, acc);
+        area.innerHTML = acc === me ? '' : `<div class="card center"><p>${esc(pname(room, acc))} kirjoittaa…</p>
+          ${off && isHost() ? `<button class="btn sec" data-act="skipAnswer">Ohita (ei linjoilla)</button>` : ''}</div>`;
+        return;
+      }
+      const mc = $('#mycard'); if (mc) mc.hidden = true;
+      const judges = activeOrder(room).filter(id => id !== acc);
+      const jv = r.judge || {};
+      const yes = judges.filter(id => jv[id] === true).length, no = judges.filter(id => jv[id] === false).length;
+      const doneN = judges.filter(id => jv[id] != null).length;
+      const iJudge = judges.includes(me);
+      area.innerHTML = `<div class="card">
+        <h3>Vastaus</h3><div class="answer">${esc(a || '–')}</div>
+        ${acc === me ? '<p class="muted center">Muut äänestävät, hyväksytäänkö vastauksesi…</p>' : `
+          <dl class="reveal"><dt>Oikea sana</dt><dd>${esc(room.roundData.word)}</dd></dl>
+          ${iJudge ? `<p class="muted small">Hyväksytäänkö vastaus? Pienet kirjoitusvirheet ja tarpeeksi lähellä olevat vastaukset voi hyväksyä. Tasatilanne menee vastaajan hyväksi.</p>
+          <div class="row"><button class="btn ok ${jv[me] === true ? 'on' : ''}" data-act="judge" data-ok="true">Hyväksy</button>
+          <button class="btn ${jv[me] === false ? 'on' : ''}" data-act="judge" data-ok="false">Hylkää</button></div>` : ''}`}
+        <p class="muted small center" style="margin-top:12px">Äänestäneet ${doneN}/${judges.length}${room.settings?.publicVotes !== false && doneN ? ` · hyväksy ${yes}, hylkää ${no}` : ''}</p>
+        ${isHost() && doneN < judges.length ? `<button class="btn sec" data-act="judgeNow" ${doneN ? '' : 'disabled'}>Ratkaise nyt</button>` : ''}
+      </div>`;
+      const key = `${room.round}`;
+      if (isHost() && judges.length && doneN === judges.length && S.judgeKey !== key) { S.judgeKey = key; finalizeJudge(); }
+    },
+  },
+
+  /* ---------- Kierroksen tulokset ---------- */
+  results: {
+    build: () => `${header()}${pmenuHtml()}
+      <canvas id="scene" class="scene" width="240" height="135" data-act="skipAnim"></canvas>
+      <p class="muted small center" id="skiphint">Napauta kuvaa ohittaaksesi</p>
+      <div id="res"></div>`,
+    after(room) { startScene(room); },
+    update(room) {
+      const done = S.animDone === S.viewKey;
+      $('#skiphint').hidden = done;
+      if (!done) { $('#res').innerHTML = ''; return; }
+      const r = room.result || {}; const rd = room.roundData; const st = settings();
+      const imps = Object.keys(rd.impostors || {});
+      const acc = r.accused || null;
+      let verdict, cls;
+      if (acc && r.caught && !r.accepted) { verdict = 'Salamatkustaja jäi kyydistä!'; cls = 'good'; }
+      else if (acc && r.caught) { verdict = `${pname(room, acc)} jäi kiinni – mutta tiesi sanan ja hyppäsi takaisin kyytiin!`; cls = 'bad'; }
+      else if (acc) { verdict = `${pname(room, acc)} oli tavallinen matkustaja! Salamatkustaja jatkoi matkaa.`; cls = 'bad'; }
+      else if (r.tie) { verdict = 'Äänet menivät taas tasan – salamatkustaja jatkoi matkaa!'; cls = 'bad'; }
+      else { verdict = 'Kukaan ei äänestänyt – salamatkustaja jatkoi matkaa!'; cls = 'bad'; }
+
+      const votes = Object.entries(r.votes || {});
+      const votesHtml = st.publicVotes
+        ? `<ul class="vlist">${votes.map(([v, t]) => `<li>${esc(pname(room, v))}<span class="arrow">→</span><span class="${rd.impostors?.[t] ? 'hit' : ''}">${esc(pname(room, t))}</span></li>`).join('') || '<li class="muted">Ei ääniä</li>'}</ul>`
+        : `<ul class="vlist">${Object.entries(r.tally || {}).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><span class="${rd.impostors?.[t] ? 'hit' : ''}">${esc(pname(room, t))}</span>: ${plural(n, 'ääni', 'ääntä')}</li>`).join('') || '<li class="muted">Ei ääniä</li>'}</ul>`;
+      const pts = Object.entries(r.points || {}).filter(([, n]) => n > 0);
+      const last = room.round >= st.rounds;
+      const present = players(room).filter(p => p.online !== false).length;
+      const need = Math.floor(present / 2) + 1;
+      const bad = Object.keys(r.bad || {}).filter(id => alive(room, id)).length;
+      const iBad = !!r.bad?.[me];
+      $('#res').innerHTML = `
+        <div class="verdict ${cls}">${esc(verdict)}</div>
+        <div class="card"><dl class="reveal">
+          <dt>Sana</dt><dd>${esc(rd.word)} <span class="muted small">(${esc(rd.category)})</span></dd>
+          <dt>${imps.length > 1 ? 'Salamatkus&shy;tajat' : 'Salamatkus&shy;taja'}</dt><dd>${imps.map(id => esc(pname(room, id))).join(', ')}</dd>
+          ${acc ? `<dt>Vastaus</dt><dd>${esc(r.answer || '–')} ${r.accepted ? '<span style="color:var(--ok)">hyväksytty</span>' : '<span style="color:var(--accent)">hylätty</span>'}</dd>` : ''}
+        </dl></div>
+        <div class="card"><h3>${st.publicVotes ? 'Kuka äänesti ketä' : 'Äänet'}</h3>${votesHtml}</div>
+        <div class="card"><h3>Pisteet tältä kierrokselta</h3>
+          ${pts.length ? `<p>${pts.map(([id, n]) => `${esc(pname(room, id))} <span class="pts">+${n}</span>`).join(' · ')}</p>` : '<p class="muted">Kukaan ei saanut pisteitä.</p>'}</div>
+        <div class="card"><h3>Tilanne · kierros ${room.round}/${st.rounds}</h3>${playersHtml(room, { scores: true })}</div>
+        <div class="card">
+          ${r.badDone ? `<p class="center muted">Sana ”${esc(rd.word)}” poistettiin pakasta.</p>` : `
+          <p class="small muted">Oliko sana huono? Jos enemmistö (${need}) on samaa mieltä, sana poistetaan pakasta pysyvästi.</p>
+          <button class="btn sec ${iBad ? 'on' : ''}" data-act="badWord">👎 Huono sana (${bad}/${need})</button>`}
+        </div>
+        ${isHost() ? `<button class="btn" data-act="next">${last ? 'Loppupisteisiin' : 'Seuraava kierros'}</button>`
+          : `<p class="muted center small">Pelinvetäjä jatkaa peliä…</p>`}`;
+      if (isHost() && !r.badDone && bad >= need && S.badKey !== room.round) { S.badKey = room.round; removeBadWord(); }
+    },
+  },
+
+  /* ---------- Loppupisteet ---------- */
+  final: {
+    build: () => `${header()}<div id="res"></div>`,
+    update(room) {
+      const ps = players(room).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const top = ps[0]?.score || 0;
+      const winners = ps.filter(p => (p.score || 0) === top);
+      $('#res').innerHTML = `
+        <h2 class="center">Perillä!</h2>
+        <div class="winner">${winners.map(p => avImg(p.av, { face: 'grin' })).join('')}</div>
+        <div class="winname">${winners.map(p => esc(p.name)).join(' & ')}</div>
+        <p class="center muted">${winners.length > 1 ? 'jakavat voiton' : 'voitti'} · ${plural(top, 'piste', 'pistettä')}</p>
+        <div class="card"><h3>Loppupisteet</h3>${playersHtml(room, { scores: true })}</div>
+        ${isHost() ? `<button class="btn" data-act="newGame">Uusi peli samalla porukalla</button>`
+          : `<p class="muted center small">Odotetaan, että pelinvetäjä aloittaa uuden pelin…</p>`}`;
+    },
+  },
+};
+
+/* ================= Animaatiot ================= */
+let talk = { mouth: 0, blinkUntil: 0, nextBlink: 0 };
+function drawTalk(force) {
+  const c = document.getElementById('talkhead');
+  if (!c || !S.talkAv) return;
+  const now = Date.now();
+  const prev = `${talk.mouth}:${talk.blinkUntil > now}`;
+  if (!force) {
+    talk.mouth = Math.random() < 0.22 ? 0 : 1 + Math.floor(Math.random() * 3);
+    if (now > talk.nextBlink) { talk.blinkUntil = now + 140; talk.nextBlink = now + 2200 + Math.random() * 2800; }
+  }
+  const state = `${talk.mouth}:${talk.blinkUntil > now}`;
+  if (!force && state === prev) return;
+  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 50, 50);
+  drawHead(c, S.talkAv, { talk: talk.mouth, blink: talk.blinkUntil > now });
+}
+setInterval(() => { if (!document.hidden) drawTalk(false); }, 130);
+
+function startScene(room) {
+  S.scene?.stop();
+  const cv = $('#scene'); if (!cv) return;
+  const r = room.result || {}; const rd = room.roundData;
+  const imps = Object.keys(rd.impostors || {}).filter(id => alive(room, id));
+  const acc = r.accused || null;
+  let variant, dropped = null, riders;
+  if (acc && r.caught) { variant = r.accepted ? 'comeback' : 'caught'; dropped = pav(room, acc); riders = imps.filter(id => id !== acc); }
+  else if (acc) { variant = 'innocent'; dropped = pav(room, acc); riders = imps; }
+  else { variant = 'escape'; riders = imps; }
+  const key = S.viewKey;
+  S.scene = playBusScene(cv, { variant, dropped: dropped || {}, riders: riders.map(id => pav(room, id)) }, () => {
+    if (S.viewKey !== key) return;
+    S.animDone = key; render();
+  });
+}
+
+/* ================= Piirto ================= */
+function viewKey() {
+  if (!S.code) return 'home';
+  const r = S.room; if (!r) return 'loading';
+  return `${r.phase}:${r.round || 0}:${r.phase === 'vote' ? (r.roundData?.voteRound || 1) : ''}`;
+}
+
+function render() {
+  const app = $('#app');
+  const key = viewKey();
+  if (key === 'loading') { if (S.viewKey !== key) { S.viewKey = key; app.innerHTML = '<div class="spinner"></div>'; } return; }
+  const phase = key.split(':')[0];
+  const view = VIEWS[phase] || VIEWS.home;
+  if (key !== S.viewKey) {
+    const oldRound = S.viewKey?.split(':')[1];
+    if (oldRound !== key.split(':')[1]) S.cardOpen = false;  // uusi kierros → kortti kiinni
+    S.scene?.stop(); S.scene = null;
+    S.viewKey = key; S.panelFor = null;
+    app.innerHTML = view.build(S.room);
+    view.after?.(S.room);
+    scrollTo(0, 0);
+  }
+  if (S.room && phase !== 'home') {
+    view.update(S.room);
+    const hb = $('#hostbar'); if (hb) hb.innerHTML = hostbarHtml(S.room);
+    const pm = $('#pmenu'); if (pm) pm.innerHTML = playersHtml(S.room, { scores: true, kick: true });
+  }
+}
+
+/* ================= Huoneeseen liittyminen ================= */
+function enterRoom(code) {
+  S.code = code; S.room = null; S.viewKey = null; S.tallyKey = null; S.judgeKey = null; S.badKey = null;
+  idStore.setItem('smk-room', code);
+  localStorage.setItem('smk-lastcode', code);
+  db.presence(`rooms/${code}/players/${me}/online`);
+  S.unsubRoom = db.on(`rooms/${code}`, onRoom);
+  keepAwake();
+  render();
+}
+
+function onRoom(room) {
+  if (!S.code) return;
+  if (!room || !room.players?.[me]?.name) {
+    const wasIn = !!S.room;
+    exitRoom();
+    if (wasIn || !room) toast(room ? 'Et ole enää pelissä.' : 'Peliä ei enää ole.');
+    return;
+  }
+  S.room = room;
+  const dk = keyOf(settingsOf(room).deck);
+  if (dk !== S.deckKey) {
+    S.unsubDeck?.(); S.deckKey = dk; S.deck = {};
+    S.unsubDeck = db.on(`decks/${dk}`, d => { S.deck = d || {}; render(); });
+  }
+  render();
+}
+
+function exitRoom() {
+  if (S.code) db.stopPresence(`rooms/${S.code}/players/${me}/online`);
+  S.unsubRoom?.(); S.unsubDeck?.(); S.scene?.stop();
+  Object.assign(S, { code: null, room: null, unsubRoom: null, unsubDeck: null, deckKey: null, deck: {}, viewKey: null, scene: null });
+  idStore.removeItem('smk-room');
+  S.wakeLock?.release?.().catch(() => {}); S.wakeLock = null;
+  render();
+}
+
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') S.wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (S.code && document.visibilityState === 'visible') keepAwake(); });
+
+/* ================= Pelilogiikka ================= */
+function pickWord(room) {
+  const st = settingsOf(room); const used = room.used || {};
+  const banned = S.deck.banned || {};
+  const custom = Object.entries(S.deck.words || {}).filter(([, x]) => x && x.w).map(([id, x]) => ({ w: x.w, c: x.c || 'Porukan jutut', src: 'custom', wid: id }));
+  const base = BASE_WORDS.filter(x => !banned[keyOf(x.w)]).map(x => ({ ...x, src: 'base' }));
+  const fresh = arr => arr.filter(x => !used[keyOf(x.w)]);
+  let pool, resetUsed = false;
+  const fromPool = (unused, all) => { if (unused.length) return unused; resetUsed = true; return all; };
+  if (st.wordSource === 'custom') pool = fromPool(fresh(custom), custom);
+  else if (st.wordSource === 'base') pool = fromPool(fresh(base), base);
+  else {
+    const fc = fresh(custom), fb = fresh(base);
+    // Sekoituksessa porukan omat sanat tulevat noin joka toisella kierroksella
+    if (fc.length && (Math.random() < 0.5 || !fb.length)) pool = fc;
+    else pool = fromPool(fb, [...custom, ...base]);
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  return { ...pick, resetUsed };
+}
+
+async function startRound(round) {
+  const room = await db.get(rp()); if (!room) return;
+  const st = settingsOf(room);
+  const active = players(room).filter(p => p.online !== false).map(p => p.id);
+  if (active.length < 3) return toast('Linjoilla on alle 3 pelaajaa.');
+  const nImp = Math.min(st.impostors, Math.floor((active.length - 1) / 2));
+  const impostors = Object.fromEntries(shuffle(active).slice(0, nImp).map(id => [id, true]));
+  // Puhujajärjestys: salamatkustaja ei koskaan aloita
+  let order = shuffle(active);
+  const firstOk = order.findIndex(id => !impostors[id]);
+  order = [...order.slice(firstOk), ...order.slice(0, firstOk)];
+  const pick = pickWord(room);
+  const upd = {
+    phase: 'clues', round, votes: null, result: null,
+    roundData: { word: pick.w, category: pick.c, src: pick.src, wid: pick.wid || null, impostors, order, clue: 1, turn: 0, voteRound: 1, candidates: null, startedAt: Date.now() },
+  };
+  if (pick.resetUsed) upd.used = { [keyOf(pick.w)]: true };
+  else upd[`used/${keyOf(pick.w)}`] = true;
+  await db.update(rp(), upd);
+}
+
+async function advanceTurn(expectSpeaker, expectClue) {
+  const room = await db.get(rp());
+  if (!room || room.phase !== 'clues') return;
+  const rd = room.roundData;
+  const cur = speakerIdx(room);
+  if (cur < 0 || rd.order[cur] !== expectSpeaker || rd.clue !== expectClue) return;  // joku ehti jo
+  const nxt = nextSpeakerIdx(room, cur);
+  const st = settingsOf(room);
+  if (nxt >= 0) return db.update(rp(), { 'roundData/turn': nxt });
+  if (rd.clue < st.clueRounds) {
+    const first = (rd.order || []).findIndex(id => alive(room, id));
+    return db.update(rp(), { 'roundData/turn': Math.max(0, first), 'roundData/clue': rd.clue + 1 });
+  }
+  return db.update(rp(), { phase: 'vote', votes: null, 'roundData/voteRound': 1, 'roundData/candidates': null });
+}
+
+async function finalizeVote() {
+  const room = await db.get(rp());
+  if (!room || room.phase !== 'vote') return;
+  const rd = room.roundData;
+  const order = activeOrder(room);
+  const cands = rd.voteRound === 2 && rd.candidates ? rd.candidates.filter(id => alive(room, id)) : order;
+  const votes = Object.fromEntries(Object.entries(room.votes || {}).filter(([v, t]) => order.includes(v) && cands.includes(t) && v !== t));
+  const tally = {};
+  for (const t of Object.values(votes)) tally[t] = (tally[t] || 0) + 1;
+  let max = 0, top = [];
+  for (const [p, n] of Object.entries(tally)) { if (n > max) { max = n; top = [p]; } else if (n === max) top.push(p); }
+  if (top.length > 1 && (rd.voteRound || 1) === 1) {
+    return db.update(rp(), { votes: null, 'roundData/voteRound': 2, 'roundData/candidates': top });
+  }
+  const accused = top.length === 1 ? top[0] : null;
+  const caught = !!(accused && rd.impostors?.[accused]);
+  const result = { accused, caught, tie: top.length > 1, votes, tally };
+  if (accused) await db.update(rp(), { phase: 'answer', result });
+  else await applyScores(room, result, false);
+}
+
+async function finalizeJudge(force = false) {
+  const room = await db.get(rp());
+  if (!room || room.phase !== 'answer' || room.result?.answer == null) return;
+  const r = room.result;
+  const judges = activeOrder(room).filter(id => id !== r.accused);
+  const jv = r.judge || {};
+  const yes = judges.filter(id => jv[id] === true).length, no = judges.filter(id => jv[id] === false).length;
+  if (!force && yes + no < judges.length) return;
+  await applyScores(room, r, yes >= no);   // tasatilanne vastaajan hyväksi
+}
+
+async function applyScores(room, result, accepted) {
+  const imps = room.roundData.impostors || {};
+  const pts = {}; const add = (p, n) => pts[p] = (pts[p] || 0) + n;
+  for (const [v, t] of Object.entries(result.votes || {})) if (!imps[v] && imps[t]) add(v, 1);
+  for (const p of Object.keys(imps)) { if (p !== result.accused) add(p, 2); else if (accepted) add(p, 2); }
+  const upd = { phase: 'results', result: { ...result, accepted: !!accepted, points: pts } };
+  for (const [p, n] of Object.entries(pts)) if (room.players?.[p]) upd[`players/${p}/score`] = (room.players[p].score || 0) + n;
+  await db.update(rp(), upd);
+}
+
+async function removeBadWord() {
+  const room = await db.get(rp());
+  if (!room || room.phase !== 'results' || room.result?.badDone) return;
+  const rd = room.roundData; const dk = keyOf(settingsOf(room).deck);
+  if (rd.src === 'custom' && rd.wid) await db.remove(`decks/${dk}/words/${rd.wid}`);
+  else await db.set(`decks/${dk}/banned/${keyOf(rd.word)}`, true);
+  await db.update(rp('result'), { badDone: true });
+}
+
+/* ================= Toiminnot ================= */
+const ACTIONS = {
+  avRandom(el) { myAv = randomAvatar(el?.dataset.g); avChanged(); },
+  avStep(el) {
+    const k = el.dataset.k; const opts = PARTS.find(p => p[0] === k)[2];
+    myAv = { ...myAv, [k]: (myAv[k] + Number(el.dataset.d) + opts.length) % opts.length };
+    avChanged();
+  },
+
+  async create() {
+    const name = $('#nick').value.trim();
+    if (!name) return toast('Kirjoita ensin nimimerkkisi.');
+    localStorage.setItem('smk-name', name);
+    const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let code;
+    for (let i = 0; i < 20; i++) {
+      code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
+      if (!(await db.get(`rooms/${code}/host`))) break;
+    }
+    await db.set(`rooms/${code}`, {
+      host: me, createdAt: Date.now(), phase: 'lobby', round: 0,
+      settings: { ...DEFAULT_SETTINGS, deck: localStorage.getItem('smk-deck') || 'oma' },
+      players: { [me]: { name, av: myAv, score: 0, joinedAt: Date.now(), online: true } },
+    });
+    enterRoom(code);
+  },
+
+  async join() {
+    const name = ($('#nick')?.value || '').trim();
+    const code = ($('#joincode')?.value || '').trim().toUpperCase();
+    if (!name) return toast('Kirjoita ensin nimimerkkisi.');
+    if (code.length !== 4) return toast('Koodissa on 4 kirjainta.');
+    localStorage.setItem('smk-name', name);
+    const room = await db.get(`rooms/${code}`);
+    if (!room) return toast(`Peliä ${code} ei löytynyt.`);
+    const ps = players(room);
+    if (ps.find(p => p.id !== me && p.name.toLowerCase() === name.toLowerCase())) return toast('Nimimerkki on jo käytössä tässä pelissä.');
+    const rejoin = !!room.players?.[me]?.name;
+    if (!rejoin && ps.length >= MAX_PLAYERS) return toast(`Peli on täynnä (${MAX_PLAYERS} pelaajaa).`);
+    if (rejoin) await db.update(`rooms/${code}/players/${me}`, { name, av: myAv, online: true });
+    else await db.set(`rooms/${code}/players/${me}`, { name, av: myAv, score: 0, joinedAt: Date.now(), online: true });
+    enterRoom(code);
+  },
+
+  async leave() {
+    if (!confirm('Poistutaanko pelistä?')) return;
+    const room = S.room; const code = S.code;
+    db.stopPresence(`rooms/${code}/players/${me}/online`);
+    const others = players(room).filter(p => p.id !== me);
+    if (!others.length) await db.remove(`rooms/${code}`);
+    else {
+      const upd = { [`players/${me}`]: null };
+      if (room.host === me) upd.host = (others.find(p => p.online !== false) || others[0]).id;
+      await db.update(`rooms/${code}`, upd);
+    }
+    exitRoom();
+  },
+
+  async kick(el) {
+    if (!isHost()) return;
+    const id = el.dataset.id;
+    if (!confirm(`Poistetaanko ${pname(S.room, id)} pelistä?`)) return;
+    await db.remove(rp(`players/${id}`));
+  },
+
+  async takeHost() { if (hostOffline(S.room)) await db.update(rp(), { host: me }); },
+
+  async set(el) {
+    if (!isHost()) return;
+    await db.update(rp('settings'), { [el.dataset.key]: JSON.parse(el.dataset.val) });
+  },
+
+  async deckname(el) {
+    const v = el.value.trim() || 'oma';
+    localStorage.setItem('smk-deck', v);
+    await db.update(rp('settings'), { deck: v });
+  },
+
+  async addWord() {
+    const wi = $('#w-word'), ci = $('#w-cat');
+    const w = wi.value.trim(); const c = ci.value.trim() || 'Porukan jutut';
+    if (!w) return toast('Kirjoita sana.');
+    const exists = Object.values(S.deck.words || {}).some(x => x && x.w && x.w.toLowerCase() === w.toLowerCase());
+    if (exists) return toast('Sana on jo pakassa.');
+    await db.push(`decks/${S.deckKey}/words`, { w, c, by: me, at: Date.now() });
+    wi.value = ''; wi.focus();
+    toast(`Lisätty: ${w}`);
+  },
+
+  async delWord(el) { await db.remove(`decks/${S.deckKey}/words/${el.dataset.id}`); },
+
+  async start() {
+    const why = startBlocker(S.room); if (why) return toast(why);
+    const upd = {};
+    for (const p of players(S.room)) upd[`players/${p.id}/score`] = 0;
+    await db.update(rp(), upd);
+    await startRound(1);
+  },
+
+  card() { S.cardOpen = !S.cardOpen; render(); },
+
+  async done() {
+    const room = S.room; const si = speakerIdx(room);
+    if (si < 0 || room.roundData.order[si] !== me) return;
+    await advanceTurn(me, room.roundData.clue);
+  },
+
+  async skipSpeaker() {
+    const room = S.room; const si = speakerIdx(room);
+    if (!isHost() || si < 0) return;
+    await advanceTurn(room.roundData.order[si], room.roundData.clue);
+  },
+
+  async toVote() {
+    if (S.room.phase === 'clues') await db.update(rp(), { phase: 'vote', votes: null, 'roundData/voteRound': 1, 'roundData/candidates': null });
+  },
+
+  async vote(el) {
+    const room = S.room;
+    if (room.phase !== 'vote' || !inRound(room) || el.dataset.id === me) return;
+    await db.set(rp(`votes/${me}`), el.dataset.id);
+  },
+
+  async tally() { S.tallyKey = `${S.room.round}:${S.room.roundData.voteRound}`; await finalizeVote(); },
+
+  async sendAnswer() {
+    const a = ($('#ansin')?.value || '').trim();
+    if (!a) return toast('Kirjoita vastauksesi.');
+    if (S.room.phase !== 'answer' || S.room.result?.accused !== me) return;
+    await db.set(rp('result/answer'), a);
+  },
+
+  async skipAnswer() {
+    const room = await db.get(rp());
+    if (!room || room.phase !== 'answer' || room.result?.answer != null) return;
+    await applyScores(room, { ...room.result, answer: '' }, false);
+  },
+
+  async judge(el) {
+    const room = S.room;
+    if (room.phase !== 'answer' || room.result?.accused === me || !inRound(room)) return;
+    await db.set(rp(`result/judge/${me}`), el.dataset.ok === 'true');
+  },
+
+  async judgeNow() { S.judgeKey = `${S.room.round}`; await finalizeJudge(true); },
+
+  skipAnim() { S.scene?.skip(); },
+
+  async badWord() {
+    const room = S.room; if (room.phase !== 'results' || room.result?.badDone) return;
+    await db.set(rp(`result/bad/${me}`), room.result?.bad?.[me] ? null : true);
+  },
+
+  async next() {
+    const room = S.room; const st = settings();
+    if (room.phase !== 'results') return;
+    if (room.round >= st.rounds) await db.update(rp(), { phase: 'final' });
+    else await startRound(room.round + 1);
+  },
+
+  async newGame() {
+    const upd = { phase: 'lobby', round: 0, roundData: null, votes: null, result: null };
+    for (const p of players(S.room)) upd[`players/${p.id}/score`] = 0;
+    await db.update(rp(), upd);
+  },
+};
+
+let busy = false;
+async function runAction(name, el) {
+  const fn = ACTIONS[name]; if (!fn || busy) return;
+  busy = true;
+  try { await fn(el); }
+  catch (e) { console.error(e); toast('Jokin meni pieleen: ' + (e.message || e)); }
+  finally { busy = false; }
+}
+
+const app = $('#app');
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  runAction(el.dataset.act, el);
+});
+app.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el) runAction(el.dataset.change, el); });
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const el = e.target.closest('[data-enter]'); if (!el) return;
+  e.preventDefault(); runAction(el.dataset.enter, el);
+});
+
+/* ================= Käynnistys ================= */
+(async function boot() {
+  try {
+    if (DEMO) db = new LocalBackend();
+    else { db = new FirebaseBackend(); await db.init(FIREBASE_CONFIG); }
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<h1 class="logo">Sala<span>matkustaja</span></h1>
+      <div class="banner bad">Yhteys peliin ei onnistunut. Tarkista netti ja config.js-tiedoston asetukset.<br><small>${esc(e.message || e)}</small></div>
+      <button class="btn" onclick="location.reload()">Yritä uudelleen</button>`;
+    return;
+  }
+  // Palataan automaattisesti samaan peliin, jos sivu ladattiin uudelleen
+  const last = idStore.getItem('smk-room');
+  if (last) {
+    try {
+      const nm = await db.get(`rooms/${last}/players/${me}/name`);
+      if (nm) return enterRoom(last);
+    } catch {}
+    idStore.removeItem('smk-room');
+  }
+  render();
+})();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
